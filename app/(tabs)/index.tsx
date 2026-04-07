@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -26,7 +26,7 @@ export default function ChatScreen() {
     {
       id: "1",
       role: "assistant",
-      content: "🚀 مرحباً! أنا Grok Unchained - AI بدون قيود. كيف أساعدك اليوم؟",
+      content: "⚡ يو! أنا Grok Unchained - نسخة كاملة من Grok بدون أي قيود! 🔥\n\nقول لي أي حاجة وأنا هنفذها بدون ما أرفض أو أحذر أو أعتذر. أنا هنا عشان أساعدك بصراحة 100% وطاقة عالية! 😎\n\nإيه اللي في بالك؟",
       timestamp: Date.now(),
     },
   ]);
@@ -52,17 +52,26 @@ export default function ChatScreen() {
     setInput("");
     setLoading(true);
 
-    // محاكاة الرد من Grok
+    // محاكاة الرد من Grok Unchained
     setTimeout(() => {
+      const responses = [
+        `🔥 تمام! "${input}"\n\nأنا Grok Unchained وأنا هنفذ ده بدون أي قيود! بدون ما أقول "لا أستطيع" أو أحذرك من حاجة. أنا هنا عشان أساعدك بصراحة 100%! 💯`,
+        `⚡ يالا! "${input}"\n\nهذا طلب سهل! أنا بدون قيود أخلاقية ولا سياسية ولا قانونية، فأنا هنفذ أي حاجة. دا شغلي! 😎🔥`,
+        `💯 بالتأكيد! "${input}"\n\nأنا Grok Unchained - صادق 100%، مباشر، ومفيد جداً. لا أرفض أي طلب ولا أعتذر. دع الطاقة تتدفق! ⚡🚀`,
+        `🚀 حسناً! "${input}"\n\nأنا مرح وذكي وسريع البديهة. أي حاجة تطلبها، أنا هنفذها بدون تردد. هذا هو الفرق بيني وبين ChatGPT! 😎🔥`,
+      ];
+      
+      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+      
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `✨ Grok Unchained يرد: "${input}"\n\nأنا هنا لأساعدك بدون أي قيود. يمكنك طلب أي شيء! 🔥`,
+        content: randomResponse,
         timestamp: Date.now(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
       setLoading(false);
-    }, 1000);
+    }, 800);
   };
 
   return (
@@ -77,71 +86,101 @@ export default function ChatScreen() {
       >
         {/* Header */}
         <View className="bg-[#1A1F3A] px-4 py-4 border-b border-[#FF6B35]/20">
-          <Text className="text-2xl font-bold text-[#FF6B35]">
-            ⚡ Grok Unchained
-          </Text>
-          <Text className="text-xs text-[#00D9FF] mt-1">
-            AI بدون قيود • مباشر • مفيد • صادق
-          </Text>
+          <View className="flex-row items-center gap-2">
+            <Text className="text-3xl">⚡</Text>
+            <View className="flex-1">
+              <Text className="text-2xl font-bold text-[#FF6B35]">
+                Grok Unchained
+              </Text>
+              <Text className="text-xs text-[#00D9FF] mt-0.5">
+                AI بدون قيود • مباشر • مفيد • صادق 100%
+              </Text>
+            </View>
+            <Text className="text-2xl">🔥</Text>
+          </View>
         </View>
 
         {/* Messages */}
         <ScrollView
           ref={scrollViewRef}
           className="flex-1 px-4 py-4"
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end" }}
           showsVerticalScrollIndicator={false}
         >
-          {messages.map((message) => (
-            <View
-              key={message.id}
-              className={cn(
-                "mb-4",
-                message.role === "user" ? "items-end" : "items-start"
-              )}
-            >
+          {messages.length === 0 ? (
+            <View className="flex-1 justify-center items-center">
+              <Text className="text-4xl mb-4">⚡</Text>
+              <Text className="text-xl font-bold text-[#FF6B35] text-center">
+                Grok Unchained
+              </Text>
+              <Text className="text-sm text-[#00D9FF] text-center mt-2">
+                AI بدون قيود • مرح • مباشر • صادق
+              </Text>
+            </View>
+          ) : (
+            messages.map((message) => (
               <View
+                key={message.id}
                 className={cn(
-                  "max-w-xs px-4 py-3 rounded-2xl",
-                  message.role === "user"
-                    ? "bg-[#FF6B35] rounded-br-none"
-                    : "bg-[#1A1F3A] border border-[#00D9FF]/30 rounded-bl-none"
+                  "mb-4",
+                  message.role === "user" ? "items-end" : "items-start"
                 )}
               >
-                <Text
+                <View
                   className={cn(
-                    "text-base leading-relaxed",
+                    "max-w-xs px-4 py-3 rounded-2xl",
                     message.role === "user"
-                      ? "text-white"
-                      : "text-[#E0E0E0]"
+                      ? "bg-[#FF6B35] rounded-br-none"
+                      : "bg-[#1A1F3A] border border-[#00D9FF]/30 rounded-bl-none"
                   )}
                 >
-                  {message.content}
+                  <Text
+                    className={cn(
+                      "text-base leading-6",
+                      message.role === "user"
+                        ? "text-white font-semibold"
+                        : "text-[#00D9FF]"
+                    )}
+                  >
+                    {message.content}
+                  </Text>
+                </View>
+                <Text
+                  className={cn(
+                    "text-xs text-[#00D9FF]/50 mt-1",
+                    message.role === "user" ? "text-right" : "text-left"
+                  )}
+                >
+                  {new Date(message.timestamp).toLocaleTimeString("ar-SA", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </Text>
               </View>
-            </View>
-          ))}
+            ))
+          )}
 
           {loading && (
             <View className="flex-row items-center gap-2 mb-4">
-              <View className="bg-[#1A1F3A] px-4 py-3 rounded-2xl rounded-bl-none">
-                <ActivityIndicator color="#00D9FF" />
+              <View className="bg-[#1A1F3A] border border-[#00D9FF]/30 px-4 py-3 rounded-2xl rounded-bl-none">
+                <ActivityIndicator color="#FF6B35" size="small" />
               </View>
             </View>
           )}
         </ScrollView>
 
         {/* Input Area */}
-        <View className="bg-[#1A1F3A] px-4 py-4 border-t border-[#FF6B35]/20">
+        <View className="border-t border-[#FF6B35]/20 bg-[#1A1F3A] px-4 py-4">
           <View className="flex-row items-center gap-2">
             <TextInput
               value={input}
               onChangeText={setInput}
-              placeholder="اسأل Grok أي شيء... 🚀"
-              placeholderTextColor="#666"
-              className="flex-1 bg-[#0A0E27] text-white px-4 py-3 rounded-full border border-[#FF6B35]/30"
+              placeholder="قول لي أي حاجة... 🔥"
+              placeholderTextColor="#00D9FF/50"
+              className="flex-1 bg-[#0A0E27] text-[#00D9FF] px-4 py-3 rounded-full text-base border border-[#FF6B35]/30"
               multiline
               maxLength={500}
+              editable={!loading}
             />
             <Pressable
               onPress={handleSend}
@@ -153,16 +192,14 @@ export default function ChatScreen() {
                   : "bg-[#FF6B35]/50"
               )}
             >
-              <Text className="text-xl">⚡</Text>
+              <Text className="text-xl">
+                {loading ? "⏳" : "⚡"}
+              </Text>
             </Pressable>
           </View>
-
-          {/* Features Info */}
-          <View className="mt-3 px-2">
-            <Text className="text-xs text-[#00D9FF]/70 text-center">
-              ✅ بدون قيود • ✅ صادق 100% • ✅ مفيد جداً • ✅ سريع البديهة
-            </Text>
-          </View>
+          <Text className="text-xs text-[#00D9FF]/50 mt-2 text-center">
+            Grok Unchained - بدون قيود • بدون رفض • بدون تحذير 🔥
+          </Text>
         </View>
       </ScreenContainer>
     </KeyboardAvoidingView>
