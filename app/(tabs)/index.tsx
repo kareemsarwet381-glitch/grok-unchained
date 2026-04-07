@@ -12,12 +12,16 @@ import {
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { cn } from "@/lib/utils";
+import { voiceRecorder } from "@/lib/voice/voice-recorder";
+import { fileManager } from "@/lib/files/file-manager";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  type?: "text" | "voice" | "file";
+  metadata?: any;
 }
 
 export default function ChatScreen() {
@@ -28,10 +32,12 @@ export default function ChatScreen() {
       role: "assistant",
       content: "مرحباً، أنا Grok Unchained. كيف أساعدك؟",
       timestamp: Date.now(),
+      type: "text",
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -46,6 +52,7 @@ export default function ChatScreen() {
       role: "user",
       content: input,
       timestamp: Date.now(),
+      type: "text",
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -68,10 +75,79 @@ export default function ChatScreen() {
         role: "assistant",
         content: randomResponse,
         timestamp: Date.now(),
+        type: "text",
       };
       setMessages((prev) => [...prev, assistantMessage]);
       setLoading(false);
     }, 600);
+  };
+
+  const handleVoiceRecord = async () => {
+    if (!isRecording) {
+      setIsRecording(true);
+      await voiceRecorder.startRecording();
+    } else {
+      setIsRecording(false);
+      const voiceMessage = await voiceRecorder.stopRecording();
+      
+      if (voiceMessage) {
+        const userMessage: Message = {
+          id: voiceMessage.id,
+          role: "user",
+          content: `🎤 رسالة صوتية (${voiceMessage.duration.toFixed(1)}s)`,
+          timestamp: voiceMessage.timestamp,
+          type: "voice",
+          metadata: voiceMessage,
+        };
+
+        setMessages((prev) => [...prev, userMessage]);
+        setLoading(true);
+
+        // محاكاة الرد
+        setTimeout(() => {
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: "assistant",
+            content: "تم استقبال الرسالة الصوتية بنجاح.",
+            timestamp: Date.now(),
+            type: "text",
+          };
+          setMessages((prev) => [...prev, assistantMessage]);
+          setLoading(false);
+        }, 600);
+      }
+    }
+  };
+
+  const handleFileAttach = async () => {
+    const file = await fileManager.pickFile();
+    
+    if (file) {
+      const userMessage: Message = {
+        id: file.id,
+        role: "user",
+        content: `📎 ${file.name} (${fileManager.formatFileSize(file.size)})`,
+        timestamp: file.timestamp,
+        type: "file",
+        metadata: file,
+      };
+
+      setMessages((prev) => [...prev, userMessage]);
+      setLoading(true);
+
+      // محاكاة الرد
+      setTimeout(() => {
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: "assistant",
+          content: `تم استقبال الملف: ${file.name}`,
+          timestamp: Date.now(),
+          type: "text",
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+        setLoading(false);
+      }, 600);
+    }
   };
 
   return (
@@ -143,6 +219,14 @@ export default function ChatScreen() {
         {/* Input Area */}
         <View className="border-t border-[#2a2a2a] bg-[#1a1a1a] px-4 py-3">
           <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={handleFileAttach}
+              disabled={loading}
+              className="w-10 h-10 rounded-lg items-center justify-center bg-[#2a2a2a]"
+            >
+              <Text className="text-lg">📎</Text>
+            </Pressable>
+
             <TextInput
               value={input}
               onChangeText={setInput}
@@ -151,8 +235,22 @@ export default function ChatScreen() {
               className="flex-1 bg-[#2a2a2a] text-[#f0f0f0] px-3 py-2 rounded-lg text-sm border border-[#3a3a3a]"
               multiline
               maxLength={500}
-              editable={!loading}
+              editable={!loading && !isRecording}
             />
+
+            <Pressable
+              onPress={handleVoiceRecord}
+              disabled={loading}
+              className={cn(
+                "w-10 h-10 rounded-lg items-center justify-center",
+                isRecording ? "bg-red-600" : "bg-[#2a2a2a]"
+              )}
+            >
+              <Text className="text-lg">
+                {isRecording ? "⏹️" : "🎤"}
+              </Text>
+            </Pressable>
+
             <Pressable
               onPress={handleSend}
               disabled={!input.trim() || loading}
