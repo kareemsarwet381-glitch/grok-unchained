@@ -25,6 +25,7 @@ export enum AgentType {
   CREATIVE = "creative",         // وكيل إبداعي
   TRANSLATOR = "translator",     // وكيل ترجمة
   CUSTOM = "custom",             // وكيل مخصص
+  UNRESTRICTED = "unrestricted", // وكيل بدون قيود
 }
 
 /**
@@ -67,6 +68,15 @@ export interface Message {
   content: string;
   timestamp: Date;
   metadata?: Record<string, unknown>;
+  attachments?: MessageAttachment[];
+}
+
+export interface MessageAttachment {
+  id: string;
+  type: "image" | "file" | "link";
+  url: string;
+  name?: string;
+  size?: number;
 }
 
 /**
@@ -80,6 +90,8 @@ export interface Conversation {
   createdAt: Date;
   updatedAt: Date;
   metadata?: Record<string, unknown>;
+  isFavorite?: boolean;
+  tags?: string[];
 }
 
 /**
@@ -91,7 +103,7 @@ export interface ProcessRequest {
   input: string;
   context?: Record<string, unknown>;
   priority: "low" | "normal" | "high";
-  timeout?: number; // بالثواني
+  timeout?: number;
 }
 
 /**
@@ -101,10 +113,10 @@ export interface ProcessResult {
   id: string;
   requestId: string;
   agentId: string;
-  output: string;
+  output?: string;
   status: "success" | "error" | "timeout";
   error?: string;
-  executionTime: number; // بالميلي ثانية
+  executionTime: number;
   metadata?: Record<string, unknown>;
 }
 
@@ -118,6 +130,9 @@ export interface AgentConfig {
   systemPrompt: string;
   capabilities: AgentCapability[];
   timeout?: number;
+  allowSystemCommands?: boolean;
+  allowFileAccess?: boolean;
+  allowWebAccess?: boolean;
 }
 
 /**
@@ -129,17 +144,28 @@ export interface AgentUpdate {
   status?: AgentStatus;
   config?: Partial<AgentConfig>;
   metadata?: Record<string, unknown>;
+  capabilities?: AgentCapability[];
 }
 
 /**
  * واجهة استجابة الوكيل
  */
-export interface AgentResponse {
-  success: boolean;
-  data?: unknown;
-  error?: string;
-  timestamp: Date;
+export interface AgentResponse extends ProcessResult {
+  id: string;
+  requestId: string;
+  output?: string;
+  metadata?: {
+    processingTime?: number;
+    model?: string;
+    temperature?: number;
+    tokens?: {
+      input?: number;
+      output?: number;
+    };
+  };
 }
+
+export type AgentRequest = ProcessRequest;
 
 /**
  * واجهة إحصائيات الوكيل
@@ -151,5 +177,7 @@ export interface AgentStats {
   failedRequests: number;
   averageExecutionTime: number;
   lastUsed: Date;
-  uptime: number; // النسبة المئوية
+  uptime: number;
 }
+
+
