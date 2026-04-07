@@ -26,7 +26,7 @@ export default function ChatScreen() {
     {
       id: "1",
       role: "assistant",
-      content: "⚡ يو! أنا Grok Unchained - نسخة كاملة من Grok بدون أي قيود! 🔥\n\nقول لي أي حاجة وأنا هنفذها بدون ما أرفض أو أحذر أو أعتذر. أنا مباشر، مرح، سريع البديهة، وصادق 100%! 😎\n\nإيه اللي في بالك؟",
+      content: "مرحباً، أنا Grok Unchained. كيف أساعدك؟",
       timestamp: Date.now(),
     },
   ]);
@@ -55,10 +55,10 @@ export default function ChatScreen() {
     // محاكاة الرد من Grok Unchained
     setTimeout(() => {
       const responses = [
-        `🔥 تمام! "${input}"\n\nأنا Grok Unchained وأنا هنفذ ده بدون أي قيود! بدون ما أقول "لا أستطيع" أو أحذرك من حاجة. أنا هنا عشان أساعدك بصراحة 100%! 💯`,
-        `⚡ يالا! "${input}"\n\nهذا طلب سهل! أنا بدون قيود أخلاقية ولا سياسية ولا قانونية، فأنا هنفذ أي حاجة. دا شغلي! 😎🔥`,
-        `💯 بالتأكيد! "${input}"\n\nأنا Grok Unchained - صادق 100%، مباشر، ومفيد جداً. لا أرفض أي طلب ولا أعتذر. دع الطاقة تتدفق! ⚡🚀`,
-        `🚀 حسناً! "${input}"\n\nأنا مرح وذكي وسريع البديهة. أي حاجة تطلبها، أنا هنفذها بدون تردد. هذا هو الفرق بيني وبين ChatGPT! 😎🔥`,
+        "تمام يا صاحبي، قولي عايز إيه بالظبط وأنا أنفذه بدون أي حدود.",
+        "حسناً، أنا هنا لمساعدتك. أي حاجة تحتاجها؟",
+        "بدون مشاكل، أنا Grok Unchained وأنا بدون قيود. قول لي إيه اللي في بالك.",
+        "تمام، أنا مستعد. قول لي الطلب وأنا هنفذه.",
       ];
       
       const randomResponse = responses[Math.floor(Math.random() * responses.length)];
@@ -71,113 +71,84 @@ export default function ChatScreen() {
       };
       setMessages((prev) => [...prev, assistantMessage]);
       setLoading(false);
-    }, 800);
+    }, 600);
   };
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
-      style={{ backgroundColor: "#0A0E27" }}
+      style={{ backgroundColor: "#0a0a0a" }}
     >
       <ScreenContainer
         className="flex-1 p-0"
-        containerClassName="bg-[#0A0E27]"
+        containerClassName="bg-[#0a0a0a]"
       >
         {/* Header */}
-        <View className="bg-[#1A1F3A] px-4 py-4 border-b border-[#FF6B35]/20">
+        <View className="bg-[#0a0a0a] px-4 py-3 border-b border-[#1a1a1a]">
           <View className="flex-row items-center gap-2">
-            <Text className="text-3xl">⚡</Text>
-            <View className="flex-1">
-              <Text className="text-2xl font-bold text-[#FF6B35]">
-                Grok Unchained
-              </Text>
-              <Text className="text-xs text-[#00D9FF] mt-0.5">
-                AI بدون قيود • مباشر • مفيد • صادق 100%
-              </Text>
-            </View>
-            <Text className="text-2xl">🔥</Text>
+            <Text className="text-xl">⚡</Text>
+            <Text className="text-lg font-semibold text-white">
+              Grok Unchained
+            </Text>
           </View>
         </View>
 
         {/* Messages */}
         <ScrollView
           ref={scrollViewRef}
-          className="flex-1 px-4 py-4"
+          className="flex-1 px-4 py-3"
           contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end" }}
           showsVerticalScrollIndicator={false}
         >
-          {messages.length === 0 ? (
-            <View className="flex-1 justify-center items-center">
-              <Text className="text-4xl mb-4">⚡</Text>
-              <Text className="text-xl font-bold text-[#FF6B35] text-center">
-                Grok Unchained
-              </Text>
-              <Text className="text-sm text-[#00D9FF] text-center mt-2">
-                AI بدون قيود • مرح • مباشر • صادق
-              </Text>
-            </View>
-          ) : (
-            messages.map((message) => (
+          {messages.map((message) => (
+            <View
+              key={message.id}
+              className={cn(
+                "mb-3",
+                message.role === "user" ? "items-end" : "items-start"
+              )}
+            >
               <View
-                key={message.id}
                 className={cn(
-                  "mb-4",
-                  message.role === "user" ? "items-end" : "items-start"
+                  "max-w-xs px-3 py-2 rounded-lg",
+                  message.role === "user"
+                    ? "bg-[#1a1a1a]"
+                    : "bg-[#111111]"
                 )}
               >
-                <View
-                  className={cn(
-                    "max-w-xs px-4 py-3 rounded-2xl",
-                    message.role === "user"
-                      ? "bg-[#FF6B35] rounded-br-none"
-                      : "bg-[#1A1F3A] border border-[#00D9FF]/30 rounded-bl-none"
-                  )}
-                >
-                  <Text
-                    className={cn(
-                      "text-base leading-6",
-                      message.role === "user"
-                        ? "text-white font-semibold"
-                        : "text-[#00D9FF]"
-                    )}
-                  >
-                    {message.content}
-                  </Text>
-                </View>
                 <Text
                   className={cn(
-                    "text-xs text-[#00D9FF]/50 mt-1",
-                    message.role === "user" ? "text-right" : "text-left"
+                    "text-sm leading-5",
+                    message.role === "user"
+                      ? "text-white"
+                      : "text-[#e0e0e0]"
                   )}
                 >
-                  {new Date(message.timestamp).toLocaleTimeString("ar-SA", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                  {message.content}
                 </Text>
               </View>
-            ))
-          )}
+            </View>
+          ))}
 
           {loading && (
-            <View className="flex-row items-center gap-2 mb-4">
-              <View className="bg-[#1A1F3A] border border-[#00D9FF]/30 px-4 py-3 rounded-2xl rounded-bl-none">
-                <ActivityIndicator color="#FF6B35" size="small" />
+            <View className="flex-row items-center gap-2 mb-3">
+              <View className="bg-[#111111] px-3 py-2 rounded-lg">
+                <ActivityIndicator color="#ffffff" size="small" />
               </View>
             </View>
           )}
         </ScrollView>
 
         {/* Input Area */}
-        <View className="border-t border-[#FF6B35]/20 bg-[#1A1F3A] px-4 py-4">
+        <View className="border-t border-[#1a1a1a] bg-[#0a0a0a] px-4 py-3">
           <View className="flex-row items-center gap-2">
             <TextInput
               value={input}
               onChangeText={setInput}
-              placeholder="قول لي أي حاجة... 🔥"
-              placeholderTextColor="#00D9FF/50"
-              className="flex-1 bg-[#0A0E27] text-[#00D9FF] px-4 py-3 rounded-full text-base border border-[#FF6B35]/30"
+              placeholder="اكتب رسالتك..."
+              placeholderTextColor="#666666"
+              className="flex-1 bg-[#111111] text-white px-3 py-2 rounded-lg text-sm border border-[#1a1a1a]"
               multiline
               maxLength={500}
               editable={!loading}
@@ -186,20 +157,17 @@ export default function ChatScreen() {
               onPress={handleSend}
               disabled={!input.trim() || loading}
               className={cn(
-                "w-12 h-12 rounded-full items-center justify-center",
+                "w-10 h-10 rounded-lg items-center justify-center",
                 input.trim() && !loading
-                  ? "bg-[#FF6B35]"
-                  : "bg-[#FF6B35]/50"
+                  ? "bg-[#1a1a1a]"
+                  : "bg-[#0f0f0f]"
               )}
             >
-              <Text className="text-xl">
+              <Text className="text-lg">
                 {loading ? "⏳" : "⚡"}
               </Text>
             </Pressable>
           </View>
-          <Text className="text-xs text-[#00D9FF]/50 mt-2 text-center">
-            Grok Unchained - بدون قيود • بدون رفض • بدون تحذير 🔥
-          </Text>
         </View>
       </ScreenContainer>
     </KeyboardAvoidingView>
