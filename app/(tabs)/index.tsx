@@ -78,17 +78,17 @@ export default function ChatScreen() {
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
-      style={{ backgroundColor: "#0a0a0a" }}
+      style={{ backgroundColor: "#1a1a1a" }}
     >
       <ScreenContainer
         className="flex-1 p-0"
-        containerClassName="bg-[#0a0a0a]"
+        containerClassName="bg-[#1a1a1a]"
       >
         {/* Header */}
-        <View className="bg-[#0a0a0a] px-4 py-3 border-b border-[#1a1a1a]">
+        <View className="bg-[#1a1a1a] px-4 py-3 border-b border-[#2a2a2a]">
           <View className="flex-row items-center gap-2">
             <Text className="text-xl">⚡</Text>
-            <Text className="text-lg font-semibold text-white">
+            <Text className="text-lg font-semibold text-[#e8e8e8]">
               Grok Unchained
             </Text>
           </View>
@@ -113,16 +113,16 @@ export default function ChatScreen() {
                 className={cn(
                   "max-w-xs px-3 py-2 rounded-lg",
                   message.role === "user"
-                    ? "bg-[#1a1a1a]"
-                    : "bg-[#111111]"
+                    ? "bg-[#2a7f62]"
+                    : "bg-[#2a2a2a]"
                 )}
               >
                 <Text
                   className={cn(
-                    "text-sm leading-5",
+                    "text-sm leading-6 font-medium",
                     message.role === "user"
                       ? "text-white"
-                      : "text-[#e0e0e0]"
+                      : "text-[#f0f0f0]"
                   )}
                 >
                   {message.content}
@@ -133,22 +133,22 @@ export default function ChatScreen() {
 
           {loading && (
             <View className="flex-row items-center gap-2 mb-3">
-              <View className="bg-[#111111] px-3 py-2 rounded-lg">
-                <ActivityIndicator color="#ffffff" size="small" />
+              <View className="bg-[#2a2a2a] px-3 py-2 rounded-lg">
+                <ActivityIndicator color="#f0f0f0" size="small" />
               </View>
             </View>
           )}
         </ScrollView>
 
         {/* Input Area */}
-        <View className="border-t border-[#1a1a1a] bg-[#0a0a0a] px-4 py-3">
+        <View className="border-t border-[#2a2a2a] bg-[#1a1a1a] px-4 py-3">
           <View className="flex-row items-center gap-2">
             <TextInput
               value={input}
               onChangeText={setInput}
               placeholder="اكتب رسالتك..."
-              placeholderTextColor="#666666"
-              className="flex-1 bg-[#111111] text-white px-3 py-2 rounded-lg text-sm border border-[#1a1a1a]"
+              placeholderTextColor="#888888"
+              className="flex-1 bg-[#2a2a2a] text-[#f0f0f0] px-3 py-2 rounded-lg text-sm border border-[#3a3a3a]"
               multiline
               maxLength={500}
               editable={!loading}
@@ -159,8 +159,8 @@ export default function ChatScreen() {
               className={cn(
                 "w-10 h-10 rounded-lg items-center justify-center",
                 input.trim() && !loading
-                  ? "bg-[#1a1a1a]"
-                  : "bg-[#0f0f0f]"
+                  ? "bg-[#2a7f62]"
+                  : "bg-[#2a2a2a]"
               )}
             >
               <Text className="text-lg">
