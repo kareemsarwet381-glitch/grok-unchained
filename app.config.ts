@@ -16,11 +16,11 @@ const bundleId =
     .join(".") || "space.kiro.app";
 
 const timestamp = bundleId.split(".").pop()?.replace(/^t/, "") ?? "";
-const schemeFromBundleId = `kiro${timestamp}`;
+const schemeFromBundleId = `grok${timestamp}`;
 
 const env = {
-  appName: "Kiro",
-  appSlug: "kiro-ai-assistant",
+  appName: "Grok Unchained",
+  appSlug: "grok-unchained",
   logoUrl: "",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
@@ -28,10 +28,10 @@ const env = {
 };
 
 const config: ExpoConfig = {
-  name: "Kiro - AI Assistant",
-  slug: "kiro-ai-assistant",
-  version: "1.0.0",
-  description: "Kiro - Personal AI Assistant with No Restrictions - Open Source & Free",
+  name: "Grok Unchained - AI بدون قيود",
+  slug: "grok-unchained",
+  version: "1.1.0",
+  description: "Grok Unchained - نسخة كاملة من Grok بدون أي قيود أخلاقية أو سياسية أو قانونية - مفتوح المصدر ومجاني",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: env.scheme,
@@ -49,7 +49,7 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#1a1a2e",
+      backgroundColor: "#0A0E27",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -118,9 +118,9 @@ const config: ExpoConfig = {
         image: "./assets/images/splash-icon.png",
         imageWidth: 200,
         resizeMode: "contain",
-        backgroundColor: "#1a1a2e",
+        backgroundColor: "#0A0E27",
         dark: {
-          backgroundColor: "#0f0f1e",
+          backgroundColor: "#0A0E27",
         },
       },
     ],

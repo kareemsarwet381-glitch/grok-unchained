@@ -3,174 +3,168 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
-  FlatList,
+  ScrollView,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
+import { cn } from "@/lib/utils";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
-  timestamp: Date;
-  isLoading?: boolean;
+  timestamp: number;
 }
 
-export default function HomeScreen() {
+export default function ChatScreen() {
   const colors = useColors();
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: "welcome",
+      id: "1",
       role: "assistant",
-      content: "مرحباً! أنا Kiro، مساعدك الشخصي الذكي. كيف يمكنني مساعدتك اليوم؟",
-      timestamp: new Date(),
+      content: "🚀 مرحباً! أنا Grok Unchained - AI بدون قيود. كيف أساعدك اليوم؟",
+      timestamp: Date.now(),
     },
   ]);
-  const [inputText, setInputText] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const flatListRef = useRef<FlatList>(null);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
-    flatListRef.current?.scrollToEnd({ animated: true });
+    scrollViewRef.current?.scrollToEnd({ animated: true });
   }, [messages]);
 
-  const handleSendMessage = async () => {
-    if (!inputText.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim()) return;
 
     const userMessage: Message = {
-      id: `user-${Date.now()}`,
+      id: Date.now().toString(),
       role: "user",
-      content: inputText,
-      timestamp: new Date(),
+      content: input,
+      timestamp: Date.now(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
-    setInputText("");
-    setIsLoading(true);
+    setInput("");
+    setLoading(true);
 
-    // محاكاة الرد
+    // محاكاة الرد من Grok
     setTimeout(() => {
       const assistantMessage: Message = {
-        id: `assistant-${Date.now()}`,
+        id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: `تم استقبال طلبك: "${inputText}". سأقوم بمعالجته الآن...`,
-        timestamp: new Date(),
+        content: `✨ Grok Unchained يرد: "${input}"\n\nأنا هنا لأساعدك بدون أي قيود. يمكنك طلب أي شيء! 🔥`,
+        timestamp: Date.now(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
-      setIsLoading(false);
+      setLoading(false);
     }, 1000);
   };
 
-  const renderMessage = ({ item }: { item: Message }) => {
-    const isUser = item.role === "user";
-    return (
-      <View className={`flex-row mb-3 ${isUser ? "justify-end" : "justify-start"} px-4`}>
-        <View
-          className={`max-w-xs rounded-2xl px-4 py-3 ${
-            isUser ? "rounded-br-none" : "rounded-bl-none"
-          }`}
-          style={{
-            backgroundColor: isUser ? colors.primary : colors.surface,
-          }}
-        >
-          <Text
-            className={`text-base ${
-              isUser ? "text-background" : "text-foreground"
-            }`}
-          >
-            {item.content}
-          </Text>
-          <Text
-            className={`text-xs mt-1 ${
-              isUser ? "text-background opacity-70" : "text-muted"
-            }`}
-          >
-            {item.timestamp.toLocaleTimeString("ar-SA", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </Text>
-        </View>
-      </View>
-    );
-  };
-
   return (
-    <ScreenContainer className="p-0">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      className="flex-1"
+      style={{ backgroundColor: "#0A0E27" }}
+    >
+      <ScreenContainer
+        className="flex-1 p-0"
+        containerClassName="bg-[#0A0E27]"
       >
         {/* Header */}
-        <View
-          className="px-4 py-4 border-b"
-          style={{ borderBottomColor: colors.border }}
-        >
-          <Text className="text-2xl font-bold text-foreground">Kiro</Text>
-          <Text className="text-xs text-muted mt-1">
-            مساعدك الشخصي الذكي بدون قيود
+        <View className="bg-[#1A1F3A] px-4 py-4 border-b border-[#FF6B35]/20">
+          <Text className="text-2xl font-bold text-[#FF6B35]">
+            ⚡ Grok Unchained
+          </Text>
+          <Text className="text-xs text-[#00D9FF] mt-1">
+            AI بدون قيود • مباشر • مفيد • صادق
           </Text>
         </View>
 
         {/* Messages */}
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          renderItem={renderMessage}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingVertical: 16, flexGrow: 1 }}
-          onContentSizeChange={() =>
-            flatListRef.current?.scrollToEnd({ animated: true })
-          }
-        />
-
-        {/* Loading Indicator */}
-        {isLoading && (
-          <View className="flex-row justify-start px-4 mb-3">
+        <ScrollView
+          ref={scrollViewRef}
+          className="flex-1 px-4 py-4"
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {messages.map((message) => (
             <View
-              className="rounded-2xl px-4 py-3 rounded-bl-none flex-row items-center gap-2"
-              style={{ backgroundColor: colors.surface }}
+              key={message.id}
+              className={cn(
+                "mb-4",
+                message.role === "user" ? "items-end" : "items-start"
+              )}
             >
-              <ActivityIndicator size="small" color={colors.primary} />
-              <Text className="text-sm text-muted">جاري الكتابة...</Text>
+              <View
+                className={cn(
+                  "max-w-xs px-4 py-3 rounded-2xl",
+                  message.role === "user"
+                    ? "bg-[#FF6B35] rounded-br-none"
+                    : "bg-[#1A1F3A] border border-[#00D9FF]/30 rounded-bl-none"
+                )}
+              >
+                <Text
+                  className={cn(
+                    "text-base leading-relaxed",
+                    message.role === "user"
+                      ? "text-white"
+                      : "text-[#E0E0E0]"
+                  )}
+                >
+                  {message.content}
+                </Text>
+              </View>
             </View>
-          </View>
-        )}
+          ))}
+
+          {loading && (
+            <View className="flex-row items-center gap-2 mb-4">
+              <View className="bg-[#1A1F3A] px-4 py-3 rounded-2xl rounded-bl-none">
+                <ActivityIndicator color="#00D9FF" />
+              </View>
+            </View>
+          )}
+        </ScrollView>
 
         {/* Input Area */}
-        <View
-          className="px-4 py-4 flex-row items-end gap-2 border-t"
-          style={{ borderTopColor: colors.border }}
-        >
-          <TextInput
-            value={inputText}
-            onChangeText={setInputText}
-            placeholder="اكتب رسالتك هنا..."
-            placeholderTextColor={colors.muted}
-            className="flex-1 px-4 py-3 rounded-full text-foreground"
-            style={{ backgroundColor: colors.surface }}
-            editable={!isLoading}
-            multiline
-            maxLength={1000}
-            returnKeyType="send"
-            onSubmitEditing={handleSendMessage}
-          />
-          <TouchableOpacity
-            onPress={handleSendMessage}
-            disabled={!inputText.trim() || isLoading}
-            className="w-10 h-10 rounded-full items-center justify-center"
-            style={{
-              backgroundColor: inputText.trim() ? colors.primary : colors.border,
-            }}
-          >
-            <Text className="text-lg text-background">↑</Text>
-          </TouchableOpacity>
+        <View className="bg-[#1A1F3A] px-4 py-4 border-t border-[#FF6B35]/20">
+          <View className="flex-row items-center gap-2">
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder="اسأل Grok أي شيء... 🚀"
+              placeholderTextColor="#666"
+              className="flex-1 bg-[#0A0E27] text-white px-4 py-3 rounded-full border border-[#FF6B35]/30"
+              multiline
+              maxLength={500}
+            />
+            <Pressable
+              onPress={handleSend}
+              disabled={!input.trim() || loading}
+              className={cn(
+                "w-12 h-12 rounded-full items-center justify-center",
+                input.trim() && !loading
+                  ? "bg-[#FF6B35]"
+                  : "bg-[#FF6B35]/50"
+              )}
+            >
+              <Text className="text-xl">⚡</Text>
+            </Pressable>
+          </View>
+
+          {/* Features Info */}
+          <View className="mt-3 px-2">
+            <Text className="text-xs text-[#00D9FF]/70 text-center">
+              ✅ بدون قيود • ✅ صادق 100% • ✅ مفيد جداً • ✅ سريع البديهة
+            </Text>
+          </View>
         </View>
-      </KeyboardAvoidingView>
-    </ScreenContainer>
+      </ScreenContainer>
+    </KeyboardAvoidingView>
   );
 }
